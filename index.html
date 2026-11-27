@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bloomday</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Nunito+Sans:wght@400;600;700&display=swap">
+<style>
+/* Layout: one phone-sized card, centered; three screens (offer → garden → early access) swap in place */
+:root{
+  --bg:#e9f1ea; --card:#ffffff; --ink:#1d3328; --muted:#5d7466;
+  --leaf:#3f8f5a; --leaf-2:#8cc79a; --soil:#9a6b4a; --petal:#e9577a; --line:#d3e2d6;
+  --display:"Bricolage Grotesque", "Trebuchet MS", system-ui, sans-serif;
+  --body:"Nunito Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#111a15; --card:#1a2620; --ink:#e4efe7; --muted:#9db3a5;
+  --leaf:#6cc488; --leaf-2:#3d7a50; --soil:#b98a66; --petal:#ff7a98; --line:#2c3d33; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#111a15; --card:#1a2620; --ink:#e4efe7; --muted:#9db3a5;
+  --leaf:#6cc488; --leaf-2:#3d7a50; --soil:#b98a66; --petal:#ff7a98; --line:#2c3d33; color-scheme:dark}
+
+*{box-sizing:border-box}
+body{margin:0}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.5;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:24px}
+.phone{max-width:420px;margin:0 auto;background:var(--card);border:1px solid var(--line);border-radius:28px;padding:28px 22px;
+  box-shadow:0 20px 50px -30px rgba(20,60,35,.45)}
+h1,h2{font-family:var(--display);line-height:1.1;text-wrap:balance;margin:0}
+h1{font-size:2rem;font-weight:800}
+h2{font-size:1.4rem;font-weight:800}
+p{margin:0}
+.muted{color:var(--muted)}
+.stack{display:flex;flex-direction:column;gap:16px}
+.brand{display:flex;align-items:center;gap:8px;font-family:var(--display);font-weight:800;font-size:1.05rem;color:var(--leaf)}
+.btn{font:700 1.05rem var(--body);border:0;border-radius:999px;padding:15px 20px;cursor:pointer;background:var(--leaf);color:#fff;width:100%}
+.btn:hover{filter:brightness(1.07)}
+.btn:focus-visible,.chip:focus-visible,input:focus-visible,.link:focus-visible{outline:3px solid var(--petal);outline-offset:2px}
+.btn.ghost{background:transparent;color:var(--leaf);border:2px solid var(--leaf)}
+.btn[disabled]{opacity:.45;cursor:default;filter:none}
+.ticks{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.ticks li{display:flex;gap:10px;align-items:flex-start}
+.ticks li::before{content:"";flex:none;width:18px;height:18px;margin-top:3px;border-radius:50%;background:var(--leaf-2);
+  box-shadow:inset 0 0 0 5px var(--card)}
+.stages{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center;font-size:.78rem;color:var(--muted)}
+.stages svg{width:100%;height:auto;max-width:72px}
+.label{font-size:.75rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font:600 .95rem var(--body);padding:9px 14px;border-radius:999px;border:1.5px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+.chip[aria-pressed="true"]{border-color:var(--leaf);background:var(--leaf);color:#fff}
+input[type=text],input[type=email],input[type=time]{font:600 1rem var(--body);width:100%;padding:12px 14px;border-radius:14px;border:1.5px solid var(--line);
+  background:var(--bg);color:var(--ink)}
+.row{display:flex;gap:10px;align-items:center}
+.row > *{min-width:0}
+.garden{background:linear-gradient(var(--bg),var(--bg) 70%,color-mix(in srgb,var(--soil) 35%,var(--bg)));border-radius:20px;padding:16px 12px 10px;
+  display:grid;grid-template-columns:repeat(3,1fr);gap:8px;min-height:190px;align-items:end}
+.plot{text-align:center;font-size:.8rem;font-weight:700}
+.plot svg{width:100%;max-width:96px;height:auto;display:block;margin:0 auto}
+.plot .day{font-weight:400;color:var(--muted);font-size:.72rem}
+.plot.empty{opacity:.35}
+.toast{background:var(--ink);color:var(--card);border-radius:14px;padding:10px 14px;font-weight:600;font-size:.9rem}
+.reminder{display:flex;gap:12px;align-items:center;border:1.5px dashed var(--leaf-2);border-radius:16px;padding:12px}
+.reminder b{display:block}
+.bell{flex:none;width:38px;height:38px;border-radius:50%;background:var(--leaf-2);display:grid;place-items:center}
+.reveal{border-top:1px solid var(--line);padding-top:16px}
+.link{background:none;border:0;color:var(--muted);text-decoration:underline;font:inherit;font-size:.8rem;cursor:pointer;padding:4px}
+.tally{font-variant-numeric:tabular-nums;font-size:.85rem;border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:grid;gap:4px}
+.grow{animation:pop .5s ease-out}
+@keyframes pop{0%{transform:scale(.7)}70%{transform:scale(1.08)}100%{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){.grow{animation:none}}
+.foot{text-align:center;margin-top:14px}
+.step{flex:none;width:44px;height:44px;border-radius:50%;border:1.5px solid var(--line);background:transparent;color:var(--ink);font:700 1.3rem var(--body);cursor:pointer}
+.step[disabled]{opacity:.35;cursor:default}
+.step:focus-visible{outline:3px solid var(--petal);outline-offset:2px}
+.freq output{font-family:var(--display);font-weight:800;font-size:1.6rem;min-width:2ch;text-align:center;font-variant-numeric:tabular-nums}
+</style>
+</head>
+<body>
+
+<div class="phone" id="app">
+
+  <!-- SCREEN 1: the offer -->
+  <section id="s-offer" class="stack">
+    <div class="brand"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="5" fill="var(--petal)"/><path d="M12 13v9" stroke="var(--leaf)" stroke-width="2.5" stroke-linecap="round"/></svg>Bloomday</div>
+    <h1>Plant a habit. Watch it bloom.</h1>
+    <p class="muted">Every habit becomes a seed in your garden. Do it each day and it grows: seed, sprout, bud, flower. Skip it and it waits for you.</p>
+    <div class="stages" id="offer-stages"></div>
+    <ul class="ticks">
+      <li>Bloomday reminds you at the right time, every day. You never set a reminder by hand.</li>
+      <li>One tap to say "done". Your garden remembers so you don't have to.</li>
+      <li>See months of progress as a full garden, not a spreadsheet.</li>
+    </ul>
+    <button class="btn" id="b-start">Plant my first habit — free</button>
+    <p class="muted" style="text-align:center;font-size:.85rem">No account needed to start.</p>
+  </section>
+
+  <!-- SCREEN 2: the "working" garden -->
+  <section id="s-garden" class="stack" hidden>
+    <div class="brand">Bloomday</div>
+    <div class="stack" id="pick">
+      <h2>What do you want to grow?</h2>
+      <div class="chips" id="chips"></div>
+      <input type="text" id="custom" placeholder="Or type your own habit" maxlength="28" aria-label="Your own habit">
+      <span class="label">How often</span>
+      <div class="row freq">
+        <button class="step" type="button" id="b-minus" aria-label="Fewer times">−</button>
+        <output id="times" aria-live="polite">1</output>
+        <button class="step" type="button" id="b-plus" aria-label="More times">+</button>
+        <span class="muted" id="times-word">time per</span>
+      </div>
+      <div class="chips" id="periods">
+        <button class="chip" type="button" aria-pressed="true" data-p="day" id="p-day">Day</button>
+        <button class="chip" type="button" aria-pressed="false" data-p="week" id="p-week">Week</button>
+        <button class="chip" type="button" aria-pressed="false" data-p="month" id="p-month">Month</button>
+      </div>
+      <p class="muted" id="freq-sum" style="font-size:.9rem">Goal: 1 time a day.</p>
+      <span class="label">Remind me at</span>
+      <input type="time" id="time" value="08:00" aria-label="Reminder time">
+      <button class="btn" id="b-plant" disabled>Plant the seed</button>
+    </div>
+
+    <div class="stack" id="grow" hidden>
+      <div class="row" style="justify-content:space-between">
+        <h2>My garden</h2><span class="label" id="daycount">Day 1</span>
+      </div>
+      <div class="garden" id="garden"></div>
+      <div class="reminder">
+        <div class="bell"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 17h12l-1.5-2V11a4.5 4.5 0 0 0-9 0v4z M10 19a2 2 0 0 0 4 0" fill="none" stroke="var(--ink)" stroke-width="2" stroke-linejoin="round"/></svg></div>
+        <div><b id="rem-title">Daily reminder is on</b><span class="muted" id="rem-sub" style="font-size:.88rem"></span></div>
+      </div>
+      <div class="toast" id="toast" hidden></div>
+      <button class="btn" id="b-done">Done today ✓</button>
+      <button class="btn ghost" id="b-next">See tomorrow →</button>
+    </div>
+  </section>
+
+  <!-- SCREEN 3: early access + honest reveal -->
+  <section id="s-end" class="stack" hidden>
+    <div class="brand">Bloomday</div>
+    <div class="stages" id="end-flower"></div>
+    <h2>Your <span id="end-habit">habit</span> is in full bloom.</h2>
+    <p class="muted">Want Bloomday on your phone, with real daily reminders?</p>
+    <form id="f-email" class="stack" novalidate>
+      <input type="email" id="email" placeholder="your@email.com" aria-label="Email" autocomplete="email">
+      <button class="btn" type="submit">Get early access</button>
+      <button class="btn ghost" type="button" id="b-no">No thanks</button>
+    </form>
+    <div class="reveal stack" id="reveal" hidden>
+      <h2>Thank you. A small confession.</h2>
+      <p>Bloomday isn't built yet. This was a test to see if people want it, and your clicks just helped answer that.</p>
+      <p class="muted" id="reveal-note"></p>
+    </div>
+  </section>
+
+  <div class="foot"><button class="link" id="b-tally">Tester tally</button></div>
+  <div class="tally" id="tally" hidden></div>
+</div>
+
+<script>
+(function(){
+  // ---------- plant drawings: 0 seed, 1 sprout, 2 bud, 3 bloom ----------
+  function plant(stage){
+    var s='<svg viewBox="0 0 80 90" aria-hidden="true">';
+    s+='<ellipse cx="40" cy="82" rx="26" ry="6" fill="var(--soil)" opacity=".55"/>';
+    if(stage===0){ s+='<ellipse cx="40" cy="76" rx="7" ry="5" fill="var(--soil)"/><path d="M37 74q3-3 6 0" stroke="var(--card)" stroke-width="1.5" fill="none"/>'; }
+    if(stage>=1){ var top = stage===1?58:stage===2?34:26;
+      s+='<path d="M40 80 V'+top+'" stroke="var(--leaf)" stroke-width="4" stroke-linecap="round" fill="none"/>';
+      s+='<path d="M40 68 q-14 -2 -16 -14 q12 0 16 14z" fill="var(--leaf)"/>';
+      s+='<path d="M40 64 q14 -2 16 -14 q-12 0 -16 14z" fill="var(--leaf-2)"/>'; }
+    if(stage===2){ s+='<ellipse cx="40" cy="28" rx="7" ry="10" fill="var(--petal)"/><path d="M33 32 q7 8 14 0 l-2 6 h-10z" fill="var(--leaf)"/>'; }
+    if(stage===3){ for(var i=0;i<6;i++){ var a=i*60*Math.PI/180;
+        s+='<ellipse cx="'+(40+Math.cos(a)*11).toFixed(1)+'" cy="'+(24+Math.sin(a)*11).toFixed(1)+'" rx="8" ry="8" fill="var(--petal)"/>'; }
+      s+='<circle cx="40" cy="24" r="7" fill="#f6c445"/>'; }
+    return s+'</svg>';
+  }
+  var NAMES=['Seed','Sprout','Bud','Bloom'];
+  document.getElementById('offer-stages').innerHTML=[0,1,2,3].map(function(i){return '<div>'+plant(i)+'<div>'+NAMES[i]+'</div></div>';}).join('');
+
+  // ---------- tester tally (stored on this device only) ----------
+  var KEY='bloomday-tally';
+  function load(){ try{ return JSON.parse(localStorage.getItem(KEY))||{}; }catch(e){ return {}; } }
+  var tally=load();
+  function bump(k){ tally[k]=(tally[k]||0)+1; try{ localStorage.setItem(KEY,JSON.stringify(tally)); }catch(e){} }
+  bump('offer');
+
+  function show(id){ ['s-offer','s-garden','s-end'].forEach(function(x){ document.getElementById(x).hidden = x!==id; }); window.scrollTo(0,0); }
+
+  // ---------- screen 1 ----------
+  document.getElementById('b-start').onclick=function(){ bump('start'); show('s-garden'); };
+
+  // ---------- screen 2: pick ----------
+  var HABITS=['Drink water','Read 10 pages','Walk 20 min','Stretch','No phone in bed','Study 30 min'];
+  var chosen=null, chips=document.getElementById('chips'), custom=document.getElementById('custom'), plantBtn=document.getElementById('b-plant');
+  chips.innerHTML=HABITS.map(function(h,i){return '<button class="chip" type="button" aria-pressed="false" data-h="'+h+'" id="chip'+i+'">'+h+'</button>';}).join('');
+  function refresh(){ plantBtn.disabled = !(chosen || custom.value.trim()); }
+  chips.onclick=function(e){ var b=e.target.closest('.chip'); if(!b) return;
+    chips.querySelectorAll('.chip').forEach(function(c){c.setAttribute('aria-pressed','false');});
+    b.setAttribute('aria-pressed','true'); chosen=b.dataset.h; custom.value=''; refresh(); };
+  custom.oninput=function(){ if(custom.value.trim()){ chosen=null; chips.querySelectorAll('.chip').forEach(function(c){c.setAttribute('aria-pressed','false');}); } refresh(); };
+
+  // ---------- how often: N times per day / week / month ----------
+  var times=1, period='day', MAX={day:10,week:21,month:31};
+  var THIS={day:'today',week:'this week',month:'this month'}, NEXT={day:'tomorrow',week:'next week',month:'next month'}, CAP={day:'Day',week:'Week',month:'Month'};
+  function freqText(){ return times+(times===1?' time':' times')+' a '+period; }
+  function freqRefresh(){
+    if(times>MAX[period]) times=MAX[period];
+    document.getElementById('times').textContent=times;
+    document.getElementById('times-word').textContent=(times===1?'time':'times')+' per';
+    document.getElementById('freq-sum').textContent='Goal: '+freqText()+'.';
+    document.getElementById('b-minus').disabled=times<=1;
+    document.getElementById('b-plus').disabled=times>=MAX[period];
+  }
+  document.getElementById('b-minus').onclick=function(){ times=Math.max(1,times-1); freqRefresh(); };
+  document.getElementById('b-plus').onclick=function(){ times=Math.min(MAX[period],times+1); freqRefresh(); };
+  document.getElementById('periods').onclick=function(e){ var b=e.target.closest('.chip'); if(!b) return;
+    this.querySelectorAll('.chip').forEach(function(c){c.setAttribute('aria-pressed','false');});
+    b.setAttribute('aria-pressed','true'); period=b.dataset.p; freqRefresh(); };
+  freqRefresh();
+
+  // ---------- screen 2: grow ----------
+  var habit='', stage=0, day=1, count=0, doneToday=false, timeStr='08:00';
+  var gardenEl=document.getElementById('garden'), toast=document.getElementById('toast');
+  function fmt(t){ var p=t.split(':'),h=+p[0],m=p[1]; return ((h%12)||12)+':'+m+(h<12?' AM':' PM'); }
+  function draw(anim){
+    gardenEl.innerHTML =
+      '<div class="plot empty">'+plant(0)+'<div class="day">empty plot</div></div>'+
+      '<div class="plot'+(anim?' grow':'')+'">'+plant(stage)+'<div>'+habit+'</div><div class="day">'+NAMES[stage]+' · '+count+'/'+times+' '+THIS[period]+'</div></div>'+
+      '<div class="plot empty">'+plant(0)+'<div class="day">empty plot</div></div>';
+    document.getElementById('daycount').textContent=CAP[period]+' '+day+' · '+freqText();
+    var left=times-count;
+    document.getElementById('rem-sub').textContent = doneToday
+      ? 'Goal met '+THIS[period]+'. Next nudge '+NEXT[period]+' at '+fmt(timeStr)+'.'
+      : 'We’ll nudge you at '+fmt(timeStr)+' until it’s done '+left+' more '+(left===1?'time':'times')+' '+THIS[period]+'.';
+    var d=document.getElementById('b-done'), n=document.getElementById('b-next');
+    d.disabled=doneToday; d.textContent='Done ✓ ('+count+'/'+times+')';
+    n.disabled=!doneToday; n.textContent='See '+NEXT[period]+' →';
+  }
+  function say(msg){ toast.textContent=msg; toast.hidden=false; }
+  plantBtn.onclick=function(){
+    habit = chosen || custom.value.trim(); timeStr=document.getElementById('time').value||'08:00';
+    bump('planted'); bump('freq-'+period); document.getElementById('pick').hidden=true; document.getElementById('grow').hidden=false;
+    say('Seed planted: '+habit+', '+freqText()+'. Bloomday will remind you at '+fmt(timeStr)+'.'); draw(true);
+  };
+  document.getElementById('b-done').onclick=function(){
+    count++;
+    if(count<times){ say('Nice! '+count+' of '+times+' '+THIS[period]+'. '+(times-count)+' to go.'); draw(false); return; }
+    doneToday=true; stage=Math.min(3,stage+1);
+    var msgs=['','It sprouted! 🌱 Keep going.','A bud! One more day to bloom.','In full bloom!'];
+    say(msgs[stage]); draw(true);
+    if(stage===3){ setTimeout(function(){
+      document.getElementById('end-habit').textContent=habit;
+      document.getElementById('end-flower').innerHTML='<div></div><div style="grid-column:span 2">'+plant(3)+'</div><div></div>';
+      show('s-end'); },1300); }
+  };
+  document.getElementById('b-next').onclick=function(){
+    day++; count=0; doneToday=false;
+    say('🔔 '+CAP[period]+' '+day+', '+fmt(timeStr)+' — Bloomday: “Time to water your '+habit.toLowerCase()+'.”'); draw(false);
+  };
+
+  // ---------- screen 3 ----------
+  function reveal(note){ document.getElementById('f-email').hidden=true; document.getElementById('reveal').hidden=false;
+    document.getElementById('reveal-note').textContent=note; }
+  document.getElementById('f-email').onsubmit=function(e){ e.preventDefault();
+    var v=document.getElementById('email').value.trim();
+    if(!/^\S+@\S+\.\S+$/.test(v)){ document.getElementById('email').placeholder='Enter an email like name@mail.com'; document.getElementById('email').focus(); return; }
+    bump('email'); reveal('We did not save your email anywhere. If you’d like to hear when it’s real, tell the person who showed you this.'); };
+  document.getElementById('b-no').onclick=function(){ bump('declined'); reveal('Mind telling the person next to you what would have made you say yes?'); };
+
+  // ---------- tally panel ----------
+  document.getElementById('b-tally').onclick=function(){
+    var t=document.getElementById('tally'); t.hidden=!t.hidden;
+    var r=function(k){return tally[k]||0;};
+    t.innerHTML='<b>On this device</b>'+
+      '<span>Saw the offer: '+r('offer')+'</span>'+
+      '<span>Pressed “Plant my first habit”: '+r('start')+'</span>'+
+      '<span>Planted a habit: '+r('planted')+'</span>'+
+      '<span>Chose per day / week / month: '+r('freq-day')+' / '+r('freq-week')+' / '+r('freq-month')+'</span>'+
+      '<span>Asked for early access: '+r('email')+'</span>'+
+      '<span>Said no thanks: '+r('declined')+'</span>'+
+      '<button class="link" id="b-reset" type="button">Reset counts</button>';
+    document.getElementById('b-reset').onclick=function(){ tally={}; try{localStorage.removeItem(KEY);}catch(e){} t.hidden=true; };
+  };
+})();
+</script>
+
+</body>
+</html>
